@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BondToken Demo - Blockchain Bond System</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+    <script src="blockchain-demo.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🏦 BondToken Demo</h1>
+        <p>Blockchain-Based Digital Bond System</p>
+        <div class="network-info">
+          <span class="network-badge">🔗 Hardhat Local Network</span>
+          <span class="network-badge">⛓️ Chain ID: 31337</span>
+          <span class="network-badge">⛽ Gas Price: 20 Gwei</span>
+        </div>
+      </header>
+
+      <div class="card">
+        <h2>👥 Network Participants</h2>
+        <div class="participants-grid">
+          <div class="participant-card issuer" onclick="switchView('issuer')">
+            <div class="participant-avatar">🏛️</div>
+            <div class="participant-info">
+              <h3>Government Treasury</h3>
+              <p>Role: Bond Issuer</p>
+              <p class="address">0x742d35Cc6634C0532925a3b8D6Ac6E2f4E8f7E5A</p>
+              <p class="balance">Balance: 100.0 ETH</p>
+            </div>
+          </div>
+
+          <div
+            class="participant-card investor"
+            onclick="switchView('investorA')"
+          >
+            <div class="participant-avatar">🏢</div>
+            <div class="participant-info">
+              <h3>Pension Fund A</h3>
+              <p>Role: Institutional Investor</p>
+              <p class="address">0x8ba1f109551bD432803012645Hac136c</p>
+              <p class="balance">Balance: 50.0 ETH</p>
+            </div>
+          </div>
+
+          <div
+            class="participant-card investor"
+            onclick="switchView('investorB')"
+          >
+            <div class="participant-avatar">📈</div>
+            <div class="participant-info">
+              <h3>Hedge Fund B</h3>
+              <p>Role: Institutional Investor</p>
+              <p class="address">0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC</p>
+              <p class="balance">Balance: 30.0 ETH</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="current-viewer">
+          <h3>
+            🔍 Currently Viewing as:
+            <span id="currentViewerName">Government Treasury</span>
+          </h3>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📊 Bond Information</h2>
+        <div id="bondInfo" class="info-grid">
+          <div class="info-item">
+            <label>Contract Address:</label>
+            <span id="contractAddress">Not deployed</span>
+          </div>
+          <div class="info-item">
+            <label>Total Supply:</label>
+            <span id="totalSupply">-</span>
+          </div>
+          <div class="info-item">
+            <label>Face Value per Token:</label>
+            <span id="faceValue">-</span>
+          </div>
+          <div class="info-item">
+            <label>Maturity Date:</label>
+            <span id="maturityDate">-</span>
+          </div>
+          <div class="info-item">
+            <label>Owner:</label>
+            <span id="owner">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💰 Token Balances</h2>
+        <div id="balances" class="info-grid">
+          <div class="info-item">
+            <label>Issuer Balance:</label>
+            <span id="issuerBalance">-</span>
+          </div>
+          <div class="info-item">
+            <label>Investor A Balance:</label>
+            <span id="investorABalance">-</span>
+          </div>
+          <div class="info-item">
+            <label>Investor B Balance:</label>
+            <span id="investorBBalance">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎫 Coupon Management</h2>
+        <div class="form-group">
+          <label for="couponAmount">Coupon Amount (ETH per token):</label>
+          <input
+            type="number"
+            id="couponAmount"
+            step="0.01"
+            value="0.02"
+            placeholder="0.02"
+          />
+          <button onclick="createCoupon()" class="btn btn-primary">
+            Create Coupon Snapshot
+          </button>
+        </div>
+
+        <div id="couponInfo" class="coupon-info" style="display: none">
+          <h3>Current Coupon Information</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Coupon ID:</label>
+              <span id="couponId">-</span>
+            </div>
+            <div class="info-item">
+              <label>Amount per Token:</label>
+              <span id="couponAmountPerToken">-</span>
+            </div>
+            <div class="info-item">
+              <label>Total Needed:</label>
+              <span id="couponTotalNeeded">-</span>
+            </div>
+            <div class="info-item">
+              <label>Funded:</label>
+              <span id="couponFunded">-</span>
+            </div>
+          </div>
+          <button onclick="fundCoupon()" class="btn btn-success">
+            Fund Coupon
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💸 Claim Coupons</h2>
+        <div class="claim-section">
+          <button onclick="claimCoupon('A')" class="btn btn-claim">
+            Claim Coupon - Investor A
+          </button>
+          <button onclick="claimCoupon('B')" class="btn btn-claim">
+            Claim Coupon - Investor B
+          </button>
+        </div>
+        <div id="claimResults" class="claim-results"></div>
+      </div>
+
+      <div class="card">
+        <h2>🚀 Quick Actions</h2>
+        <div class="quick-actions">
+          <button onclick="deployBond()" class="btn btn-deploy">
+            Deploy New Bond
+          </button>
+          <button onclick="distributeTokens()" class="btn btn-distribute">
+            Distribute Tokens
+          </button>
+          <button onclick="refreshData()" class="btn btn-refresh">
+            Refresh Data
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⛓️ Blockchain Transactions</h2>
+        <div class="blockchain-info">
+          <div class="block-info">
+            <label>Current Block:</label>
+            <span id="currentBlock">12345</span>
+          </div>
+          <div class="block-info">
+            <label>Network:</label>
+            <span id="networkName">Hardhat Local</span>
+          </div>
+        </div>
+        <div id="blockchainTransactions" class="blockchain-transactions">
+          <p>No transactions yet...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📝 Transaction Log</h2>
+        <div id="transactionLog" class="transaction-log">
+          <p>Ready to interact with BondToken contract...</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="app-blockchain.js"></script>
+  </body>
+</html>
